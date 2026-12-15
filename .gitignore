@@ -1,0 +1,14 @@
+#pragma once
+// Firebase Web API Key
+#define API_KEY "AIzaSyD69UthfpO3blXr-bkYJ4f-vK9CiZDSsR8"
+
+// Firebase Authentication account
+#define USER_EMAIL "venusjeanpamplona@gmail.com"
+#define USER_PASSWORD "Benus0987"
+
+// Gmail sender account
+#define GMAIL_SENDER_EMAIL "venusjeanpamplona@gmail.com"
+
+// Gmail App Password (16-character app password)
+#define GMAIL_APP_PASSWORD "minpyjsgokiuwxsm"
+

@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venus - Activity 8 Monitoring System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1>VENUS <span>MONITORING</span></h1>
+    <p>Venus Jean Pamplona | Activity 8</p>
+  </div>
+  <div class="connection">
+    <span id="connectionDot"></span>
+    <span id="connectionText">Connecting...</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <div>
+      <p class="eyebrow">ENVIRONMENT MONITORING SYSTEM</p>
+      <h2>Dashboard Overview</h2>
+      <p>Real-time temperature, humidity, motion and email monitoring.</p>
+    </div>
+    <div class="clock">
+      <span id="currentDate">--</span>
+      <strong id="currentTime">--:--:--</strong>
+    </div>
+  </section>
+
+  <section class="sensor-grid">
+    <article class="sensor-card temperature">
+      <div class="card-heading">
+        <span class="sensor-icon">🌡️</span>
+        <span class="card-label">TEMPERATURE</span>
+      </div>
+      <div class="sensor-reading">
+        <strong id="temperatureValue">--</strong>
+        <span>°C</span>
+      </div>
+      <p id="temperatureStatus">Waiting for sensor data...</p>
+    </article>
+
+    <article class="sensor-card humidity">
+      <div class="card-heading">
+        <span class="sensor-icon">💧</span>
+        <span class="card-label">HUMIDITY</span>
+      </div>
+      <div class="sensor-reading">
+        <strong id="humidityValue">--</strong>
+        <span>%</span>
+      </div>
+      <p id="humidityStatus">Waiting for sensor data...</p>
+    </article>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">MOTION DETECTION</p>
+        <h2>PIR Sensor</h2>
+      </div>
+      <span class="live-label">LIVE STATUS</span>
+    </div>
+
+    <article class="motion-card" id="motionCard">
+      <div class="motion-symbol">◉</div>
+      <div class="motion-info">
+        <h3 id="motionValue">NO MOTION</h3>
+        <p id="motionDescription">The area is currently clear.</p>
+      </div>
+      <div class="motion-indicator"></div>
+    </article>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">AUTOMATIC LIGHTING</p>
+        <h2>LED Controls</h2>
+        <p class="section-description">
+          Both LEDs automatically turn ON when motion is detected.
+          They return to their individual manual settings when motion stops.
+        </p>
+      </div>
+    </div>
+
+    <div class="led-grid">
+
+      <article class="led-card" id="led1Card">
+        <div class="led-top">
+          <div>
+            <span class="card-label">LIGHT 01</span>
+            <h3>LED 1</h3>
+          </div>
+          <div class="led-bulb" id="led1Bulb">●</div>
+        </div>
+
+        <p class="led-status" id="led1Status">OFF</p>
+        <p class="manual-label" id="led1Manual">Manual Setting: OFF</p>
+
+        <div class="led-buttons">
+          <button class="led-on" onclick="toggleLed(1,true)">TURN ON</button>
+          <button class="led-off" onclick="toggleLed(1,false)">TURN OFF</button>
+        </div>
+      </article>
+
+      <article class="led-card" id="led2Card">
+        <div class="led-top">
+          <div>
+            <span class="card-label">LIGHT 02</span>
+            <h3>LED 2</h3>
+          </div>
+          <div class="led-bulb" id="led2Bulb">●</div>
+        </div>
+
+        <p class="led-status" id="led2Status">OFF</p>
+        <p class="manual-label" id="led2Manual">Manual Setting: OFF</p>
+
+        <div class="led-buttons">
+          <button class="led-on" onclick="toggleLed(2,true)">TURN ON</button>
+          <button class="led-off" onclick="toggleLed(2,false)">TURN OFF</button>
+        </div>
+      </article>
+
+    </div>
+
+    <p id="ledMessage" class="note">
+      Waiting for LED connection...
+    </p>
+  </section>
+
+  <!-- EMAIL SETTINGS -->
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">NOTIFICATION CONFIGURATION</p>
+        <h2>Email Alert Settings</h2>
+        <p class="section-description">
+          Configure email notifications and sensor alert thresholds.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel email-panel">
+
+      <div class="setting-row">
+        <div>
+          <h3>Enable Email Alerts</h3>
+          <p>Master switch for ESP32 email notifications.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="emailEnabled">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="threshold-section">
+        <h3>Temperature Thresholds</h3>
+        <div class="threshold-grid">
+          <div class="field">
+            <label for="temperatureLow">Temperature Low (°C)</label>
+            <input type="number" id="temperatureLow" step="0.1" value="20">
+          </div>
+          <div class="field">
+            <label for="temperatureHigh">Temperature High (°C)</label>
+            <input type="number" id="temperatureHigh" step="0.1" value="35">
+          </div>
+        </div>
+      </div>
+
+      <div class="threshold-section">
+        <h3>Humidity Thresholds</h3>
+        <div class="threshold-grid">
+          <div class="field">
+            <label for="humidityLow">Humidity Low (%)</label>
+            <input type="number" id="humidityLow" min="0" max="100" step="0.1" value="30">
+          </div>
+          <div class="field">
+            <label for="humidityHigh">Humidity High (%)</label>
+            <input type="number" id="humidityHigh" min="0" max="100" step="0.1" value="80">
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <h3>Motion Email Alerts</h3>
+          <p>Send notification when PIR detects new motion.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="motionAlertEnabled" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="field recipient-field">
+        <label for="recipientEmail">Recipient Email Address</label>
+        <input type="email" id="recipientEmail"
+          placeholder="Enter recipient email address">
+      </div>
+
+      <button class="save-button" id="saveEmailSettings"
+        onclick="saveEmailSettings()">
+        SAVE EMAIL SETTINGS
+      </button>
+
+      <p id="emailSettingsStatus" class="settings-status">
+        Waiting for Firebase settings...
+      </p>
+
+      <div class="note alert-note">
+        <strong>Alert Behavior</strong>
+        <p>
+          Temperature and humidity alerts are sent when readings cross
+          configured low or high limits. Alerts are re-armed after readings
+          return to the normal range. Motion notifications are triggered
+          when a new motion event is detected.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- GRAPH -->
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">LIVE SENSOR READINGS</p>
+        <h2>Sensor Graph</h2>
+      </div>
+      <span class="live-label">REAL TIME</span>
+    </div>
+
+    <div class="panel graph-panel">
+      <div class="history-controls">
+        <label for="graphDate">Select date</label>
+        <input type="date" id="graphDate">
+      </div>
+      <canvas id="sensorChart"></canvas>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">RECORDED SENSOR DATA</p>
+        <h2>Sensor History</h2>
+      </div>
+      <button class="secondary-button" id="toggleHistory">
+        SHOW HISTORY
+      </button>
+    </div>
+
+    <div class="panel history-panel hidden" id="historyContent">
+
+      <div class="history-controls">
+        <label for="historyDate">Select date</label>
+        <input type="date" id="historyDate">
+        <span id="recordCount">0 records</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>TIME</th>
+              <th>TEMPERATURE</th>
+              <th>HUMIDITY</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr><td colspan="3">Loading records...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section wifi-section">
+    <div>
+      <p class="eyebrow">DEVICE CONFIGURATION</p>
+      <h2>Wi-Fi Manager</h2>
+      <p>Configure the ESP32 Wi-Fi connection.</p>
+    </div>
+    <a href="wifi.html" class="secondary-button">
+      OPEN WI-FI SETTINGS
+    </a>
+  </section>
+
+  <footer>
+    <p>VENUS JEAN PAMPLONA · ACTIVITY 8</p>
+    <span>ESP32 Environment Monitoring System</span>
+  </footer>
+
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
